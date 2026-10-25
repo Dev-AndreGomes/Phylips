@@ -1,15 +1,15 @@
 {
-    "updated_at": "23:43:21",
+    "updated_at": "21:02:03",
     "total_geral": 16,
-    "livres_geral": 2,
-    "ocupadas_geral": 14,
+    "livres_geral": 1,
+    "ocupadas_geral": 15,
     "andares": [
         {
             "andar": 1,
             "nome": "1º Andar (Câmera ao Vivo)",
             "total": 16,
-            "livres": 2,
-            "ocupadas": 14,
+            "livres": 1,
+            "ocupadas": 15,
             "is_live": true
         },
         {

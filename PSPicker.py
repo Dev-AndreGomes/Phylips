@@ -3,7 +3,13 @@ import pickle
 import numpy as np
 
 # Arquivo dedicado para os polígonos (mantém o CarParkPos antigo intacto)
-FILE_NAME = 'CarParkPosPoly'
+# Configuração da imagem e do arquivo onde salvar as vagas:
+IMAGE_PATH = './assets/cam13_real.jpg'
+FILE_NAME = 'CarParkPos_CAM13'
+
+# (Para demarcar a CAM 4, basta alternar para as linhas abaixo):
+# IMAGE_PATH = './assets/cam4_real.jpg'
+# FILE_NAME = 'CarParkPos_CAM4'
 
 try:
     with open(FILE_NAME, 'rb') as f:
@@ -43,10 +49,10 @@ def mouseClick(events, x, y, flags, params):
 
 
 while True:
-    img = cv2.imread('./assets/carParkImg.png')
+    img = cv2.imread(IMAGE_PATH)
 
     if img is None:
-        print("Erro: não foi possível encontrar './assets/carParkImg.png'")
+        print(f"Erro: não foi possível encontrar {IMAGE_PATH}")
         break
 
     # Desenha as vagas já concluídas
