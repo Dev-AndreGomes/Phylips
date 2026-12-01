@@ -1,24 +1,275 @@
 {
-    "updated_at": "21:02:03",
-    "total_geral": 16,
-    "livres_geral": 1,
-    "ocupadas_geral": 15,
+    "updated_at": "15:17:37",
+    "total_geral": 13,
+    "livres_geral": 6,
+    "ocupadas_geral": 7,
     "andares": [
         {
             "andar": 1,
-            "nome": "1º Andar (Câmera ao Vivo)",
-            "total": 16,
-            "livres": 1,
-            "ocupadas": 15,
-            "is_live": true
+            "nome": "1º Andar — Setor PCD & Principal",
+            "camera": "CAM 4",
+            "total": 5,
+            "livres": 4,
+            "ocupadas": 1,
+            "updated_at": "15:17:37",
+            "is_live": true,
+            "vagas": [
+                {
+                    "codigo": "A1",
+                    "tipo": "PCD",
+                    "ocupada": false,
+                    "sobreposicao": 48.68,
+                    "updated_at": "15:17:37"
+                },
+                {
+                    "codigo": "A2",
+                    "tipo": "PCD",
+                    "ocupada": true,
+                    "sobreposicao": 98.98,
+                    "updated_at": "15:17:37"
+                },
+                {
+                    "codigo": "A3",
+                    "tipo": "Comum",
+                    "ocupada": false,
+                    "sobreposicao": 27.61,
+                    "updated_at": "15:17:37"
+                },
+                {
+                    "codigo": "A4",
+                    "tipo": "Comum",
+                    "ocupada": false,
+                    "sobreposicao": 8.87,
+                    "updated_at": "15:17:37"
+                },
+                {
+                    "codigo": "A5",
+                    "tipo": "Comum",
+                    "ocupada": false,
+                    "sobreposicao": 0.0,
+                    "updated_at": "15:17:37"
+                }
+            ]
         },
         {
             "andar": 2,
-            "nome": "2º Andar (Exemplo / Futuro)",
-            "total": 20,
-            "livres": 12,
-            "ocupadas": 8,
-            "is_live": false
+            "nome": "2º Andar — Setor Interno",
+            "camera": "CAM 3",
+            "total": 8,
+            "livres": 2,
+            "ocupadas": 6,
+            "updated_at": "15:17:37",
+            "is_live": true,
+            "vagas": [
+                {
+                    "codigo": "B1",
+                    "tipo": "Comum",
+                    "ocupada": false,
+                    "sobreposicao": 0.0,
+                    "updated_at": "15:17:37"
+                },
+                {
+                    "codigo": "B2",
+                    "tipo": "Comum",
+                    "ocupada": false,
+                    "sobreposicao": 1.11,
+                    "updated_at": "15:17:37"
+                },
+                {
+                    "codigo": "B3",
+                    "tipo": "Comum",
+                    "ocupada": true,
+                    "sobreposicao": 59.34,
+                    "updated_at": "15:17:37"
+                },
+                {
+                    "codigo": "B4",
+                    "tipo": "Comum",
+                    "ocupada": true,
+                    "sobreposicao": 79.44,
+                    "updated_at": "15:17:37"
+                },
+                {
+                    "codigo": "B5",
+                    "tipo": "Comum",
+                    "ocupada": true,
+                    "sobreposicao": 80.5,
+                    "updated_at": "15:17:37"
+                },
+                {
+                    "codigo": "B6",
+                    "tipo": "Comum",
+                    "ocupada": true,
+                    "sobreposicao": 99.07,
+                    "updated_at": "15:17:37"
+                },
+                {
+                    "codigo": "B7",
+                    "tipo": "Comum",
+                    "ocupada": true,
+                    "sobreposicao": 97.3,
+                    "updated_at": "15:17:37"
+                },
+                {
+                    "codigo": "B8",
+                    "tipo": "Comum",
+                    "ocupada": true,
+                    "sobreposicao": 74.53,
+                    "updated_at": "15:17:37"
+                }
+            ]
+        }
+    ],
+    "historico": [
+        {
+            "id": 26153,
+            "andar_id": 2,
+            "andar_nome": "2º Andar — Setor Interno",
+            "vaga": "B2",
+            "evento": "LIBEROU",
+            "livres_no_andar": 2,
+            "total_no_andar": 8,
+            "hora": "15:17:36"
+        },
+        {
+            "id": 26152,
+            "andar_id": 2,
+            "andar_nome": "2º Andar — Setor Interno",
+            "vaga": "B8",
+            "evento": "OCUPOU",
+            "livres_no_andar": 1,
+            "total_no_andar": 8,
+            "hora": "15:17:19"
+        },
+        {
+            "id": 26151,
+            "andar_id": 2,
+            "andar_nome": "2º Andar — Setor Interno",
+            "vaga": "B8",
+            "evento": "LIBEROU",
+            "livres_no_andar": 2,
+            "total_no_andar": 8,
+            "hora": "15:17:05"
+        },
+        {
+            "id": 26150,
+            "andar_id": 2,
+            "andar_nome": "2º Andar — Setor Interno",
+            "vaga": "B1",
+            "evento": "LIBEROU",
+            "livres_no_andar": 1,
+            "total_no_andar": 8,
+            "hora": "15:17:05"
+        },
+        {
+            "id": 26149,
+            "andar_id": 2,
+            "andar_nome": "2º Andar — Setor Interno",
+            "vaga": "B2",
+            "evento": "OCUPOU",
+            "livres_no_andar": 0,
+            "total_no_andar": 8,
+            "hora": "15:17:03"
+        },
+        {
+            "id": 26148,
+            "andar_id": 2,
+            "andar_nome": "2º Andar — Setor Interno",
+            "vaga": "B2",
+            "evento": "LIBEROU",
+            "livres_no_andar": 1,
+            "total_no_andar": 8,
+            "hora": "15:16:52"
+        },
+        {
+            "id": 26147,
+            "andar_id": 2,
+            "andar_nome": "2º Andar — Setor Interno",
+            "vaga": "B2",
+            "evento": "OCUPOU",
+            "livres_no_andar": 0,
+            "total_no_andar": 8,
+            "hora": "15:16:44"
+        },
+        {
+            "id": 26146,
+            "andar_id": 2,
+            "andar_nome": "2º Andar — Setor Interno",
+            "vaga": "B1",
+            "evento": "OCUPOU",
+            "livres_no_andar": 1,
+            "total_no_andar": 8,
+            "hora": "15:16:41"
+        },
+        {
+            "id": 26145,
+            "andar_id": 2,
+            "andar_nome": "2º Andar — Setor Interno",
+            "vaga": "B2",
+            "evento": "LIBEROU",
+            "livres_no_andar": 2,
+            "total_no_andar": 8,
+            "hora": "15:16:35"
+        },
+        {
+            "id": 26144,
+            "andar_id": 2,
+            "andar_nome": "2º Andar — Setor Interno",
+            "vaga": "B8",
+            "evento": "OCUPOU",
+            "livres_no_andar": 1,
+            "total_no_andar": 8,
+            "hora": "15:16:26"
+        },
+        {
+            "id": 26143,
+            "andar_id": 2,
+            "andar_nome": "2º Andar — Setor Interno",
+            "vaga": "B8",
+            "evento": "LIBEROU",
+            "livres_no_andar": 2,
+            "total_no_andar": 8,
+            "hora": "15:16:13"
+        },
+        {
+            "id": 26142,
+            "andar_id": 2,
+            "andar_nome": "2º Andar — Setor Interno",
+            "vaga": "B1",
+            "evento": "LIBEROU",
+            "livres_no_andar": 1,
+            "total_no_andar": 8,
+            "hora": "15:16:12"
+        },
+        {
+            "id": 26141,
+            "andar_id": 2,
+            "andar_nome": "2º Andar — Setor Interno",
+            "vaga": "B2",
+            "evento": "OCUPOU",
+            "livres_no_andar": 0,
+            "total_no_andar": 8,
+            "hora": "15:16:11"
+        },
+        {
+            "id": 26140,
+            "andar_id": 2,
+            "andar_nome": "2º Andar — Setor Interno",
+            "vaga": "B2",
+            "evento": "LIBEROU",
+            "livres_no_andar": 1,
+            "total_no_andar": 8,
+            "hora": "15:15:59"
+        },
+        {
+            "id": 26139,
+            "andar_id": 2,
+            "andar_nome": "2º Andar — Setor Interno",
+            "vaga": "B2",
+            "evento": "OCUPOU",
+            "livres_no_andar": 0,
+            "total_no_andar": 8,
+            "hora": "15:15:52"
         }
     ]
 }

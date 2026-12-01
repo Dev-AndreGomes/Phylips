@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="dark">
+    <title>Selecionar Vagas — Estacionamento Inteligente</title>
+    <style>
+        :root {
+            color-scheme: dark;
+            --bg-page: #0b1120;
+            --bg-surface: #131c31;
+            --bg-surface-alt: #0f172a;
+            --border-subtle: #24324d;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --accent-blue: #38bdf8;
+            --color-free: #22c55e;
+            --color-free-bg: rgba(34, 197, 94, 0.14);
+            --color-free-border: rgba(34, 197, 94, 0.35);
+            --color-occupied: #ef4444;
+            --color-occupied-bg: rgba(239, 68, 68, 0.14);
+            --color-occupied-border: rgba(239, 68, 68, 0.35);
+        }
+
+        html, body, header, main, section, aside, div, h1, h2, p, ul, li, label, input, select, button, a {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-page);
+            color: var(--text-primary);
+            line-height: 1.5;
+            padding: 20px 16px 40px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .top-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            margin: 2px 0 0;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .panel {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        .controls-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+            justify-content: space-between;
+        }
+
+        .control-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        label {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        select, input[type="text"] {
+            background: var(--bg-surface-alt);
+            color: var(--text-primary);
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            padding: 7px 10px;
+            font-size: 0.88rem;
+        }
+
+        input[type="text"] {
+            width: 92px;
+        }
+
+        .btn-primary, .btn-secondary, .btn-danger, .btn-save {
+            padding: 7px 12px;
+            border-radius: 8px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            text-align: center;
+            border: 1px solid var(--border-subtle);
+        }
+
+        .btn-save {
+            background: var(--color-free);
+            color: #052e16;
+            border-color: var(--color-free);
+            font-weight: 700;
+            padding: 8px 16px;
+        }
+
+        .btn-secondary {
+            background: var(--bg-surface-alt);
+            color: var(--text-primary);
+        }
+
+        .btn-secondary:hover, .btn-save:hover {
+            filter: brightness(1.08);
+        }
+
+        .btn-danger {
+            background: var(--color-occupied-bg);
+            color: #f87171;
+            border-color: var(--color-occupied-border);
+        }
+
+        .status-strip {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 10px 0;
+            font-size: 0.88rem;
+        }
+
+        .points-status {
+            color: #facc15;
+            font-weight: 700;
+        }
+
+        .save-feedback {
+            margin: 0;
+            font-weight: 600;
+            color: #4ade80;
+        }
+
+        .save-feedback.error {
+            color: #f87171;
+        }
+
+        .editor-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 300px;
+            gap: 16px;
+            align-items: start;
+        }
+
+        @media (max-width: 920px) {
+            .editor-grid { grid-template-columns: 1fr; }
+        }
+
+        .canvas-wrapper {
+            position: relative;
+            border: 2px solid var(--border-subtle);
+            border-radius: 10px;
+            overflow: hidden;
+            background: #000;
+            aspect-ratio: 832 / 464;
+        }
+
+        .video-underlay {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        #picker-canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            cursor: crosshair;
+        }
+
+        .hint-bar {
+            margin: 10px 0 0;
+            font-size: 0.84rem;
+            color: var(--text-secondary);
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .section-heading {
+            margin: 0 0 10px;
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+        .spots-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .spot-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 4px;
+            font-size: 0.86rem;
+        }
+
+        .spot-row:not(:last-child) {
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .spot-actions {
+            display: flex;
+            gap: 6px;
+        }
+
+        .mini-btn {
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 0.76rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-surface-alt);
+            color: var(--text-primary);
+        }
+
+        .mini-btn.pcd {
+            border-color: var(--accent-blue);
+            color: var(--accent-blue);
+        }
+
+        .mini-btn.del {
+            border-color: var(--color-occupied-border);
+            color: #f87171;
+            background: var(--color-occupied-bg);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="top-header">
+            <div>
+                <h1>Selecionar Campos das Vagas</h1>
+                <p class="subtitle">
+                    Clique nos 4 cantos de cada vaga direto sobre o vídeo da câmera, depois clique em <strong>Salvar e Aplicar na IA</strong>.
+                </p>
+            </div>
+            <a href="/" class="btn-secondary">Voltar ao Monitoramento</a>
+        </header>
+
+        <main>
+            <section class="panel" aria-label="Barra de ferramentas do editor">
+                <div class="controls-bar">
+                    <div class="control-group">
+                        <label for="camera-select">Câmera:</label>
+                        <select id="camera-select"></select>
+
+                        <label for="spot-code">Código:</label>
+                        <input id="spot-code" type="text" maxlength="16" placeholder="Ex: A5">
+
+                        <label for="spot-type">Tipo:</label>
+                        <select id="spot-type">
+                            <option value="Comum">Comum</option>
+                            <option value="PCD">PCD</option>
+                        </select>
+                    </div>
+
+                    <div class="control-group">
+                        <button id="toggle-video-btn" type="button" class="btn-secondary">Congelar Imagem</button>
+                        <button id="undo-point-btn" type="button" class="btn-secondary">Desfazer Ponto</button>
+                        <button id="clear-all-btn" type="button" class="btn-danger">Limpar Todas</button>
+                        <button id="reset-default-btn" type="button" class="btn-secondary">Restaurar Padrão</button>
+                        <button id="save-btn" type="button" class="btn-save">Salvar e Aplicar na IA</button>
+                    </div>
+                </div>
+
+                <div class="status-strip">
+                    <span id="points-status" class="points-status">Clique nos 4 cantos da vaga (0/4)</span>
+                    <p id="save-feedback" class="save-feedback" role="status" aria-live="polite"></p>
+                </div>
+            </section>
+
+            <div class="editor-grid">
+                <section class="panel" aria-label="Vídeo da câmera com marcação de vagas">
+                    <div class="canvas-wrapper">
+                        <img id="editor-video" class="video-underlay" width="832" height="464" alt="Vídeo da câmera para demarcação">
+                        <canvas id="picker-canvas" width="832" height="464"></canvas>
+                    </div>
+                    <div class="hint-bar">
+                        <span>Botão esquerdo: marca os 4 cantos (em volta da vaga, sem cruzar em X).</span>
+                        <span>Botão direito (ou Esc): cancela pontos atuais ou apaga a vaga clicada.</span>
+                    </div>
+                </section>
+
+                <aside class="panel" aria-label="Lista de vagas selecionadas">
+                    <h2 class="section-heading">Vagas Selecionadas (<span id="spots-count">0</span>)</h2>
+                    <ul id="spots-list" class="spots-list"></ul>
+                </aside>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('picker-canvas');
+        const ctx = canvas.getContext('2d');
+        const videoEl = document.getElementById('editor-video');
+        const cameraSelect = document.getElementById('camera-select');
+        const spotCodeInput = document.getElementById('spot-code');
+        const spotTypeSelect = document.getElementById('spot-type');
+        const pointsStatus = document.getElementById('points-status');
+        const spotsListEl = document.getElementById('spots-list');
+        const spotsCountEl = document.getElementById('spots-count');
+        const saveFeedback = document.getElementById('save-feedback');
+        const toggleVideoBtn = document.getElementById('toggle-video-btn');
+
+        let cameras = [];
+        let activeCam = null;
+        let vagas = [];
+        let currentPoints = [];
+        let hoverPoint = null;
+        let liveVideo = true;
+
+        function suggestNextCode() {
+            if (!activeCam) return 'V1';
+            const prefix = activeCam.prefix || 'V';
+            const used = new Set(vagas.map((v) => v.codigo));
+            let n = 1;
+            while (used.has(`${prefix}${n}`)) n += 1;
+            return `${prefix}${n}`;
+        }
+
+        function setFeedback(msg, isError = false) {
+            saveFeedback.textContent = msg;
+            saveFeedback.className = isError ? 'save-feedback error' : 'save-feedback';
+        }
+
+        function updateStatusText() {
+            const count = currentPoints.length;
+            pointsStatus.textContent = `Marcando vaga "${spotCodeInput.value || suggestNextCode()}": clique no canto ${count + 1} de 4 (${count}/4)`;
+        }
+
+        function pointInPoly(px, py, pts) {
+            let inside = false;
+            for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+                const xi = pts[i][0], yi = pts[i][1];
+                const xj = pts[j][0], yj = pts[j][1];
+                const intersect = ((yi > py) !== (yj > py)) &&
+                    (px < (xj - xi) * (py - yi) / ((yj - yi) || 1e-9) + xi);
+                if (intersect) inside = !inside;
+            }
+            return inside;
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            for (const vaga of vagas) {
+                const pts = vaga.pts;
+                if (pts.length !== 4) continue;
+                const isPcd = vaga.tipo === 'PCD';
+                const strokeColor = isPcd ? '#38bdf8' : '#22c55e';
+                const fillColor = isPcd ? 'rgba(56, 189, 248, 0.24)' : 'rgba(34, 197, 94, 0.24)';
+
+                ctx.beginPath();
+                ctx.moveTo(pts[0][0], pts[0][1]);
+                for (let i = 1; i < pts.length; i++) {
+                    ctx.lineTo(pts[i][0], pts[i][1]);
+                }
+                ctx.closePath();
+                ctx.fillStyle = fillColor;
+                ctx.fill();
+                ctx.lineWidth = 2.5;
+                ctx.strokeStyle = strokeColor;
+                ctx.stroke();
+
+                const label = isPcd ? `${vaga.codigo} PCD` : vaga.codigo;
+                const lx = pts[0][0] + 4;
+                const ly = Math.max(18, pts[0][1] + 16);
+                ctx.font = 'bold 13px system-ui, sans-serif';
+                const textW = ctx.measureText(label).width;
+                ctx.fillStyle = 'rgba(11, 17, 32, 0.85)';
+                ctx.fillRect(lx - 4, ly - 13, textW + 8, 17);
+                ctx.fillStyle = strokeColor;
+                ctx.fillText(label, lx, ly);
+            }
+
+            if (currentPoints.length > 0) {
+                ctx.beginPath();
+                ctx.moveTo(currentPoints[0][0], currentPoints[0][1]);
+                for (let i = 1; i < currentPoints.length; i++) {
+                    ctx.lineTo(currentPoints[i][0], currentPoints[i][1]);
+                }
+                if (hoverPoint) {
+                    ctx.lineTo(hoverPoint[0], hoverPoint[1]);
+                }
+                ctx.lineWidth = 2.5;
+                ctx.strokeStyle = '#facc15';
+                ctx.stroke();
+
+                for (const pt of currentPoints) {
+                    ctx.beginPath();
+                    ctx.arc(pt[0], pt[1], 5, 0, Math.PI * 2);
+                    ctx.fillStyle = '#facc15';
+                    ctx.fill();
+                }
+            }
+        }
+
+        function renderSpotsList() {
+            spotsListEl.replaceChildren();
+            spotsCountEl.textContent = vagas.length;
+
+            if (vagas.length === 0) {
+                const li = document.createElement('li');
+                li.className = 'spot-row';
+                li.style.color = 'var(--text-secondary)';
+                li.textContent = 'Nenhuma vaga marcada. Clique 4 pontos no vídeo.';
+                spotsListEl.appendChild(li);
+                return;
+            }
+
+            vagas.forEach((vaga, idx) => {
+                const li = document.createElement('li');
+                li.className = 'spot-row';
+
+                const label = document.createElement('span');
+                label.textContent = `${vaga.codigo} (${vaga.tipo})`;
+
+                const actions = document.createElement('div');
+                actions.className = 'spot-actions';
+
+                const typeBtn = document.createElement('button');
+                typeBtn.type = 'button';
+                typeBtn.className = vaga.tipo === 'PCD' ? 'mini-btn pcd' : 'mini-btn';
+                typeBtn.textContent = vaga.tipo === 'PCD' ? 'PCD' : 'Comum';
+                typeBtn.addEventListener('click', () => {
+                    vaga.tipo = vaga.tipo === 'PCD' ? 'Comum' : 'PCD';
+                    setFeedback('Pendente — clique em "Salvar e Aplicar na IA".');
+                    renderSpotsList();
+                    draw();
+                });
+
+                const delBtn = document.createElement('button');
+                delBtn.type = 'button';
+                delBtn.className = 'mini-btn del';
+                delBtn.textContent = 'Remover';
+                delBtn.addEventListener('click', () => {
+                    vagas.splice(idx, 1);
+                    spotCodeInput.value = suggestNextCode();
+                    setFeedback('Vaga removida — clique em "Salvar e Aplicar na IA".');
+                    renderSpotsList();
+                    updateStatusText();
+                    draw();
+                });
+
+                actions.append(typeBtn, delBtn);
+                li.append(label, actions);
+                spotsListEl.appendChild(li);
+            });
+        }
+
+        function getCanvasCoords(evt) {
+            const rect = canvas.getBoundingClientRect();
+            const x = Math.round((evt.clientX - rect.left) * (canvas.width / rect.width));
+            const y = Math.round((evt.clientY - rect.top) * (canvas.height / rect.height));
+            return [Math.max(0, Math.min(canvas.width - 1, x)), Math.max(0, Math.min(canvas.height - 1, y))];
+        }
+
+        function refreshVideoSource() {
+            if (!activeCam) return;
+            const endpoint = liveVideo ? 'video_raw' : `api/cameras/${activeCam.andar_id}/base_image`;
+            const url = liveVideo
+                ? `/video_raw/${activeCam.andar_id}?t=${Date.now()}`
+                : `/api/cameras/${activeCam.andar_id}/base_image?t=${Date.now()}`;
+            videoEl.src = url;
+        }
+
+        toggleVideoBtn.addEventListener('click', () => {
+            liveVideo = !liveVideo;
+            toggleVideoBtn.textContent = liveVideo ? 'Congelar Imagem' : 'Ver Vídeo ao Vivo';
+            refreshVideoSource();
+        });
+
+        canvas.addEventListener('mousemove', (evt) => {
+            if (currentPoints.length > 0) {
+                hoverPoint = getCanvasCoords(evt);
+                draw();
+            }
+        });
+
+        canvas.addEventListener('mouseleave', () => {
+            hoverPoint = null;
+            if (currentPoints.length > 0) draw();
+        });
+
+        canvas.addEventListener('click', (evt) => {
+            const pt = getCanvasCoords(evt);
+            currentPoints.push(pt);
+
+            if (currentPoints.length === 4) {
+                const code = (spotCodeInput.value || suggestNextCode()).trim();
+                vagas.push({
+                    codigo: code,
+                    tipo: spotTypeSelect.value,
+                    pts: currentPoints,
+                });
+                currentPoints = [];
+                hoverPoint = null;
+                spotCodeInput.value = suggestNextCode();
+                setFeedback('Nova vaga marcada — clique em "Salvar e Aplicar na IA".');
+                renderSpotsList();
+            }
+            updateStatusText();
+            draw();
+        });
+
+        canvas.addEventListener('contextmenu', (evt) => {
+            evt.preventDefault();
+            if (currentPoints.length > 0) {
+                currentPoints = [];
+                hoverPoint = null;
+                updateStatusText();
+                draw();
+                return;
+            }
+            const [px, py] = getCanvasCoords(evt);
+            for (let i = vagas.length - 1; i >= 0; i--) {
+                if (pointInPoly(px, py, vagas[i].pts)) {
+                    vagas.splice(i, 1);
+                    spotCodeInput.value = suggestNextCode();
+                    setFeedback('Vaga removida — clique em "Salvar e Aplicar na IA".');
+                    renderSpotsList();
+                    updateStatusText();
+                    draw();
+                    break;
+                }
+            }
+        });
+
+        document.addEventListener('keydown', (evt) => {
+            if (evt.key === 'Escape' && currentPoints.length > 0) {
+                currentPoints = [];
+                hoverPoint = null;
+                updateStatusText();
+                draw();
+            }
+        });
+
+        document.getElementById('undo-point-btn').addEventListener('click', () => {
+            if (currentPoints.length > 0) {
+                currentPoints.pop();
+                updateStatusText();
+                draw();
+            }
+        });
+
+        document.getElementById('clear-all-btn').addEventListener('click', () => {
+            vagas = [];
+            currentPoints = [];
+            spotCodeInput.value = suggestNextCode();
+            setFeedback('Vagas limpas — clique nos 4 cantos no vídeo e depois em "Salvar e Aplicar na IA".');
+            renderSpotsList();
+            updateStatusText();
+            draw();
+        });
+
+        document.getElementById('save-btn').addEventListener('click', async () => {
+            if (!activeCam) return;
+            try {
+                const resp = await fetch(`/api/cameras/${activeCam.andar_id}/vagas`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ vagas }),
+                });
+                const res = await resp.json();
+                if (!resp.ok) {
+                    setFeedback(res.erro || 'Erro ao salvar vagas.', true);
+                    return;
+                }
+                vagas = res.vagas;
+                activeCam.vagas = res.vagas;
+                renderSpotsList();
+                draw();
+                setFeedback('Salvo e aplicado na IA ao vivo!');
+            } catch (err) {
+                setFeedback('Falha de comunicação com o servidor.', true);
+            }
+        });
+
+        document.getElementById('reset-default-btn').addEventListener('click', async () => {
+            if (!activeCam) return;
+            try {
+                const resp = await fetch(`/api/cameras/${activeCam.andar_id}/vagas`, { method: 'DELETE' });
+                const res = await resp.json();
+                if (resp.ok) {
+                    vagas = res.vagas;
+                    activeCam.vagas = res.vagas;
+                    currentPoints = [];
+                    spotCodeInput.value = suggestNextCode();
+                    renderSpotsList();
+                    updateStatusText();
+                    draw();
+                    setFeedback('Vagas padrão restauradas e aplicadas na IA!');
+                }
+            } catch (err) {
+                setFeedback('Erro ao restaurar padrão.', true);
+            }
+        });
+
+        function selectCamera(andarId) {
+            activeCam = cameras.find((c) => c.andar_id === andarId) || cameras[0];
+            if (!activeCam) return;
+            cameraSelect.value = String(activeCam.andar_id);
+            vagas = JSON.parse(JSON.stringify(activeCam.vagas || []));
+            currentPoints = [];
+            hoverPoint = null;
+            spotCodeInput.value = suggestNextCode();
+            setFeedback('');
+            renderSpotsList();
+            updateStatusText();
+            draw();
+            refreshVideoSource();
+        }
+
+        cameraSelect.addEventListener('change', () => {
+            selectCamera(Number(cameraSelect.value));
+        });
+
+        window.addEventListener('pagehide', () => {
+            videoEl.removeAttribute('src');
+        });
+
+        async function initEditor() {
+            const resp = await fetch('/api/cameras');
+            const data = await resp.json();
+            cameras = data.cameras || [];
+            cameraSelect.replaceChildren();
+            for (const cam of cameras) {
+                const opt = document.createElement('option');
+                opt.value = cam.andar_id;
+                opt.textContent = `${cam.nome} (${cam.camera_nome})`;
+                cameraSelect.appendChild(opt);
+            }
+            const params = new URLSearchParams(window.location.search);
+            const requestedAndar = Number(params.get('andar'));
+            const initialId = cameras.some((c) => c.andar_id === requestedAndar)
+                ? requestedAndar
+                : (cameras[0]?.andar_id || 1);
+            if (cameras.length > 0) {
+                selectCamera(initialId);
+            }
+        }
+
+        initEditor();
+    </script>
+</body>
+</html>

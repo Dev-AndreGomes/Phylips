@@ -3,278 +3,643 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Painel do Estacionamento - IA ao Vivo</title>
+    <meta name="color-scheme" content="dark">
+    <title>Estacionamento Inteligente — Monitoramento por Andar</title>
     <style>
-        * {
+        :root {
+            color-scheme: dark;
+            --bg-page: #0b1120;
+            --bg-surface: #131c31;
+            --bg-surface-alt: #0f172a;
+            --border-subtle: #24324d;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --accent-blue: #38bdf8;
+            --color-free: #22c55e;
+            --color-free-bg: rgba(34, 197, 94, 0.14);
+            --color-free-border: rgba(34, 197, 94, 0.35);
+            --color-occupied: #ef4444;
+            --color-occupied-bg: rgba(239, 68, 68, 0.14);
+            --color-occupied-border: rgba(239, 68, 68, 0.35);
+            --color-warn: #f59e0b;
+        }
+
+        html, body, header, main, section, article, aside, footer, div, h1, h2, h3, p, ul, li, button {
             box-sizing: border-box;
-            margin: 0;
-            padding: 0;
         }
+
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            background-color: #0f172a;
-            color: #f8fafc;
-            padding: 30px 20px;
-            min-height: 100vh;
+            margin: 0;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-page);
+            color: var(--text-primary);
+            line-height: 1.5;
+            padding: 24px 16px 48px;
         }
+
         .container {
-            max-width: 850px;
+            max-width: 1180px;
             margin: 0 auto;
         }
-        
+
         /* Cabeçalho */
-        .header {
+        .top-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 25px;
             flex-wrap: wrap;
-            gap: 10px;
+            gap: 12px;
+            margin-bottom: 18px;
         }
+
         h1 {
-            font-size: 26px;
+            margin: 0;
+            font-size: 1.65rem;
             font-weight: 700;
-            color: #ffffff;
+            letter-spacing: -0.02em;
         }
-        .live-indicator {
+
+        .subtitle {
+            margin: 4px 0 0;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .live-badge {
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            background: rgba(34, 197, 94, 0.15);
-            border: 1px solid rgba(34, 197, 94, 0.3);
+            padding: 7px 14px;
+            border-radius: 999px;
+            background: var(--color-free-bg);
+            border: 1px solid var(--color-free-border);
             color: #4ade80;
-            padding: 6px 14px;
-            border-radius: 9999px;
-            font-size: 13px;
+            font-size: 0.85rem;
             font-weight: 600;
         }
-        .dot {
-            width: 8px;
-            height: 8px;
-            background-color: #22c55e;
+
+        .live-dot {
+            width: 9px;
+            height: 9px;
             border-radius: 50%;
-            box-shadow: 0 0 10px #22c55e;
-            animation: pulse 1.5s infinite;
+            background-color: var(--color-free);
+            box-shadow: 0 0 8px var(--color-free);
+            animation: pulse 1.6s infinite;
         }
+
         @keyframes pulse {
             0%, 100% { opacity: 1; transform: scale(1); }
             50% { opacity: 0.4; transform: scale(0.85); }
         }
 
-        /* Subtítulo */
-        .sub-header {
-            font-size: 14px;
-            color: #94a3b8;
-            margin-bottom: 20px;
-        }
-
-        /* Cards Principais */
-        .resumo-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 15px;
-            margin-bottom: 25px;
-        }
-        .card {
-            background: #1e293b;
-            padding: 22px 20px;
+        /* Banner Principal de Disponibilidade */
+        .decision-banner {
+            background: var(--bg-surface);
+            border: 1px solid var(--color-free-border);
             border-radius: 12px;
-            border: 1px solid #334155;
-            text-align: center;
-            transition: transform 0.2s ease;
-        }
-        .card:hover {
-            transform: translateY(-2px);
-        }
-        .card-label {
-            font-size: 13px;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            color: #94a3b8;
-            margin-bottom: 10px;
-        }
-        .card-valor {
-            font-size: 42px;
-            font-weight: 800;
-            line-height: 1;
-        }
-        .livres { color: #22c55e; }
-        .ocupadas { color: #ef4444; }
-        .total { color: #38bdf8; }
-
-        /* Barra de Lotação */
-        .lotacao-container {
-            background: #1e293b;
-            padding: 18px 20px;
-            border-radius: 12px;
-            border: 1px solid #334155;
-            margin-bottom: 25px;
-        }
-        .lotacao-header {
-            display: flex;
-            justify-content: space-between;
-            font-size: 14px;
-            margin-bottom: 8px;
-            color: #cbd5e1;
-        }
-        .progress-bar-bg {
-            background: #334155;
-            height: 12px;
-            border-radius: 9999px;
-            overflow: hidden;
-        }
-        .progress-bar-fill {
-            height: 100%;
-            background: #22c55e;
-            width: 0%;
-            transition: width 0.4s ease, background-color 0.4s ease;
-        }
-
-        /* Seção de Andares */
-        .andares-secao {
-            background: #1e293b;
-            padding: 22px 20px;
-            border-radius: 12px;
-            border: 1px solid #334155;
-        }
-        .andares-titulo {
-            font-size: 17px;
-            font-weight: 700;
-            margin-bottom: 15px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-        .andar-card {
-            background: #0f172a;
-            border: 1px solid #334155;
-            border-radius: 10px;
             padding: 16px 20px;
-            margin-top: 12px;
+            margin-bottom: 20px;
             display: flex;
             justify-content: space-between;
             align-items: center;
             flex-wrap: wrap;
             gap: 12px;
         }
-        .andar-info-nome {
-            font-size: 16px;
-            font-weight: 600;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        .tag-status {
-            font-size: 11px;
-            font-weight: 700;
-            padding: 3px 8px;
-            border-radius: 4px;
-            text-transform: uppercase;
-        }
-        .tag-live {
-            background: rgba(34, 197, 94, 0.2);
-            color: #4ade80;
-            border: 1px solid rgba(34, 197, 94, 0.3);
-        }
-        .tag-placeholder {
-            background: rgba(148, 163, 184, 0.15);
-            color: #94a3b8;
-            border: 1px solid rgba(148, 163, 184, 0.3);
-        }
-        .andar-info-sub {
-            font-size: 13px;
-            color: #64748b;
-            margin-top: 4px;
-        }
-        .andar-vagas-badge {
-            font-size: 15px;
-            font-weight: 700;
-            padding: 8px 16px;
-            border-radius: 8px;
-            background: rgba(34, 197, 94, 0.15);
-            color: #4ade80;
-            border: 1px solid rgba(34, 197, 94, 0.3);
-        }
-        .andar-vagas-badge.lotado {
-            background: rgba(239, 68, 68, 0.15);
-            color: #f87171;
-            border-color: rgba(239, 68, 68, 0.3);
+
+        .decision-banner.full {
+            border-color: var(--color-occupied-border);
         }
 
-        @media (max-width: 600px) {
-            .resumo-grid { grid-template-columns: 1fr; }
+        .decision-title {
+            margin: 0;
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #4ade80;
+        }
+
+        .decision-banner.full .decision-title {
+            color: #f87171;
+        }
+
+        .decision-detail {
+            margin: 4px 0 0;
+            font-size: 0.92rem;
+            color: var(--text-secondary);
+        }
+
+        /* Cards de Resumo Geral */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+
+        .summary-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 18px 16px;
+            text-align: center;
+        }
+
+        .summary-label {
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .summary-value {
+            font-size: 2.3rem;
+            font-weight: 800;
+            line-height: 1;
+        }
+
+        .val-total { color: var(--accent-blue); }
+        .val-free { color: var(--color-free); }
+        .val-occupied { color: var(--color-occupied); }
+
+        .occupancy-bar-box {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 16px 20px;
+            margin-bottom: 24px;
+        }
+
+        .occupancy-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+        }
+
+        .progress-track {
+            height: 11px;
+            background: var(--border-subtle);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: var(--fill-pct, 0%);
+            background-color: var(--fill-color, var(--color-free));
+            transition: width 0.35s ease, background-color 0.35s ease;
+        }
+
+        /* Grid dos Andares */
+        .floors-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        @media (max-width: 540px) {
+            .floors-grid { grid-template-columns: 1fr; }
+        }
+
+        .floor-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .floor-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .floor-name {
+            margin: 0;
+            font-size: 1.15rem;
+            font-weight: 700;
+        }
+
+        .floor-meta {
+            margin: 3px 0 0;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .floor-badge {
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            white-space: nowrap;
+            background: var(--color-free-bg);
+            color: #4ade80;
+            border: 1px solid var(--color-free-border);
+        }
+
+        .floor-badge.full {
+            background: var(--color-occupied-bg);
+            color: #f87171;
+            border-color: var(--color-occupied-border);
+        }
+
+        .camera-box {
+            background: #000;
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .camera-box[hidden] {
+            display: none;
+        }
+
+        .camera-feed {
+            display: block;
+            width: 100%;
+            height: auto;
+            aspect-ratio: 832 / 464;
+            object-fit: contain;
+        }
+
+        .spots-title {
+            margin: 0;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-secondary);
+        }
+
+        .spots-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
+            gap: 8px;
+        }
+
+        .spot-pill {
+            padding: 8px 10px;
+            border-radius: 8px;
+            border: 1px solid var(--color-free-border);
+            background: var(--color-free-bg);
+            font-size: 0.82rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .spot-pill.occupied {
+            border-color: var(--color-occupied-border);
+            background: var(--color-occupied-bg);
+        }
+
+        .spot-code {
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .spot-state {
+            font-size: 0.74rem;
+            font-weight: 700;
+            color: #4ade80;
+        }
+
+        .spot-pill.occupied .spot-state {
+            color: #f87171;
+        }
+
+        .btn-secondary {
+            background: var(--bg-surface-alt);
+            color: var(--text-primary);
+            border: 1px solid var(--border-subtle);
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--accent-blue);
+        }
+
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--accent-blue);
+            color: #0b1120;
+            border: 1px solid var(--accent-blue);
+            padding: 7px 14px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .btn-primary:hover {
+            filter: brightness(1.08);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        /* Histórico SQLite */
+        .history-section {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 18px 20px;
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .history-title {
+            margin: 0;
+            font-size: 1.05rem;
+            font-weight: 700;
+        }
+
+        .history-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 4px;
+            font-size: 0.88rem;
+        }
+
+        .history-item:not(:last-child) {
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .event-tag {
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .event-tag.free {
+            background: var(--color-free-bg);
+            color: #4ade80;
+        }
+
+        .event-tag.occupied {
+            background: var(--color-occupied-bg);
+            color: #f87171;
+        }
+
+        .empty-note {
+            margin: 0;
+            color: var(--text-secondary);
+            font-size: 0.88rem;
         }
     </style>
 </head>
 <body>
     <div class="container">
-        
-        <!-- Cabeçalho com Status ao Vivo -->
-        <div class="header">
-            <h1>Monitoramento de Estacionamento</h1>
-            <div class="live-indicator">
-                <span class="dot"></span>
-                <span>IA Ao Vivo Conectada</span>
+        <header class="top-header">
+            <div>
+                <h1>Estacionamento Inteligente</h1>
+                <p class="subtitle">
+                    Detecção por IA (YOLOv8) • Banco SQLite • Última atualização:
+                    <strong id="updated-at">--:--:--</strong>
+                </p>
             </div>
-        </div>
+            <div class="header-actions">
+                <a href="/editor" class="btn-primary">Selecionar Vagas</a>
+                <div class="live-badge" role="status" aria-live="polite">
+                    <span class="live-dot" aria-hidden="true"></span>
+                    <span>Câmeras ao Vivo</span>
+                </div>
+            </div>
+        </header>
 
-        <div class="sub-header">
-            Câmera do Estacionamento (Visão Superior) • Última leitura: <strong id="updated-at" style="color: #f8fafc;">--:--:--</strong>
-        </div>
+        <main>
+            <section id="decision-banner" class="decision-banner" aria-live="polite">
+                <div>
+                    <h2 id="decision-title" class="decision-title">Carregando disponibilidade...</h2>
+                    <p id="decision-detail" class="decision-detail">Consultando câmeras dos andares.</p>
+                </div>
+                <button id="toggle-cameras-btn" type="button" class="btn-secondary">
+                    Ocultar Câmeras
+                </button>
+            </section>
 
-        <!-- Cards com as métricas reais da Câmera -->
-        <div class="resumo-grid">
-            <div class="card">
-                <div class="card-label">Total de Vagas</div>
-                <div id="total-geral" class="card-valor total">--</div>
-            </div>
-            <div class="card">
-                <div class="card-label">Vagas Disponíveis</div>
-                <div id="livres-geral" class="card-valor livres">--</div>
-            </div>
-            <div class="card">
-                <div class="card-label">Vagas Ocupadas</div>
-                <div id="ocupadas-geral" class="card-valor ocupadas">--</div>
-            </div>
-        </div>
+            <section class="summary-grid" aria-label="Resumo geral de vagas">
+                <article class="summary-card">
+                    <div class="summary-label">Total de Vagas</div>
+                    <div id="total-geral" class="summary-value val-total">--</div>
+                </article>
+                <article class="summary-card">
+                    <div class="summary-label">Vagas Livres</div>
+                    <div id="livres-geral" class="summary-value val-free">--</div>
+                </article>
+                <article class="summary-card">
+                    <div class="summary-label">Vagas Ocupadas</div>
+                    <div id="ocupadas-geral" class="summary-value val-occupied">--</div>
+                </article>
+            </section>
 
-        <!-- Barra de Lotação Geral -->
-        <div class="lotacao-container">
-            <div class="lotacao-header">
-                <span>Taxa de Ocupação da Câmera</span>
-                <span id="taxa-ocupacao">0%</span>
-            </div>
-            <div class="progress-bar-bg">
-                <div id="barra-progresso" class="progress-bar-fill"></div>
-            </div>
-        </div>
+            <section class="occupancy-bar-box" aria-label="Taxa de ocupação">
+                <div class="occupancy-header">
+                    <span>Ocupação Geral do Estacionamento</span>
+                    <strong id="taxa-ocupacao">0%</strong>
+                </div>
+                <div class="progress-track">
+                    <div id="progress-fill" class="progress-fill"></div>
+                </div>
+            </section>
 
-        <!-- Seção de Andares / Câmeras -->
-        <div class="andares-secao">
-            <div class="andares-titulo">
-                <span>Disponibilidade por Andar / Setor</span>
-                <span style="font-size: 12px; color: #64748b; font-weight: normal;">Atualização a cada 2s</span>
-            </div>
+            <section id="floors-grid" class="floors-grid" aria-label="Andares monitorados">
+                <p class="empty-note">Inicializando feeds de vídeo...</p>
+            </section>
 
-            <div id="lista-andares">
-                <p style="color: #64748b; font-size: 14px;">Aguardando dados da IA...</p>
-            </div>
-        </div>
-
+            <section class="history-section" aria-label="Histórico de movimentações">
+                <div class="history-header">
+                    <h2 class="history-title">Registro de Movimentações (Banco SQLite)</h2>
+                    <button id="clear-history-btn" type="button" class="btn-secondary">
+                        Limpar Histórico
+                    </button>
+                </div>
+                <ul id="history-list" class="history-list">
+                    <li class="empty-note">Aguardando alterações nas vagas...</li>
+                </ul>
+            </section>
+        </main>
     </div>
 
     <script>
+        let camerasVisible = true;
+        const floorElements = new Map();
+
+        const toggleBtn = document.getElementById('toggle-cameras-btn');
+        toggleBtn.addEventListener('click', () => {
+            camerasVisible = !camerasVisible;
+            toggleBtn.textContent = camerasVisible ? 'Ocultar Câmeras' : 'Mostrar Câmeras';
+            document.querySelectorAll('.camera-box').forEach((box) => {
+                box.hidden = !camerasVisible;
+            });
+        });
+
+        const clearHistBtn = document.getElementById('clear-history-btn');
+        clearHistBtn.addEventListener('click', async () => {
+            try {
+                await fetch('/api/reset-historico', { method: 'POST' });
+                atualizarDados();
+            } catch (err) {
+                console.error('Erro ao limpar histórico:', err);
+            }
+        });
+
+        function buildFloorCard(andar) {
+            const card = document.createElement('article');
+            card.className = 'floor-card';
+
+            const header = document.createElement('div');
+            header.className = 'floor-header';
+
+            const infoDiv = document.createElement('div');
+            const title = document.createElement('h2');
+            title.className = 'floor-name';
+            title.textContent = andar.nome;
+
+            const meta = document.createElement('p');
+            meta.className = 'floor-meta';
+
+            infoDiv.append(title, meta);
+
+            const badge = document.createElement('span');
+            badge.className = 'floor-badge';
+
+            const editLink = document.createElement('a');
+            editLink.className = 'btn-secondary';
+            editLink.href = `/editor?andar=${andar.andar}`;
+            editLink.textContent = 'Editar Vagas';
+            editLink.style.textDecoration = 'none';
+
+            const headerRight = document.createElement('div');
+            headerRight.className = 'header-actions';
+            headerRight.append(badge, editLink);
+
+            header.append(infoDiv, headerRight);
+
+            const camBox = document.createElement('div');
+            camBox.className = 'camera-box';
+            camBox.hidden = !camerasVisible;
+
+            const img = document.createElement('img');
+            img.className = 'camera-feed';
+            img.src = `/video_feed/${andar.andar}?t=${Date.now()}`;
+            img.alt = `Câmera ao vivo ${andar.camera} - ${andar.nome}`;
+            img.width = 832;
+            img.height = 464;
+            img.addEventListener('error', () => {
+                setTimeout(() => {
+                    if (camerasVisible) {
+                        img.src = `/video_feed/${andar.andar}?t=${Date.now()}`;
+                    }
+                }, 1500);
+            });
+            camBox.appendChild(img);
+
+            const spotsTitle = document.createElement('h3');
+            spotsTitle.className = 'spots-title';
+            spotsTitle.textContent = 'Mapa de Vagas do Andar';
+
+            const spotsGrid = document.createElement('div');
+            spotsGrid.className = 'spots-grid';
+
+            card.append(header, camBox, spotsTitle, spotsGrid);
+            return { card, meta, badge, spotsGrid };
+        }
+
+        function renderSpots(spotsGrid, vagas) {
+            spotsGrid.replaceChildren();
+            for (const vaga of vagas) {
+                const pill = document.createElement('div');
+                pill.className = vaga.ocupada ? 'spot-pill occupied' : 'spot-pill';
+
+                const codeEl = document.createElement('span');
+                codeEl.className = 'spot-code';
+                codeEl.textContent = vaga.tipo === 'PCD' ? `${vaga.codigo} (PCD)` : vaga.codigo;
+
+                const stateEl = document.createElement('span');
+                stateEl.className = 'spot-state';
+                stateEl.textContent = vaga.ocupada ? 'OCUPADA' : 'LIVRE';
+
+                pill.append(codeEl, stateEl);
+                spotsGrid.appendChild(pill);
+            }
+        }
+
+        function renderHistory(historico) {
+            const list = document.getElementById('history-list');
+            list.replaceChildren();
+
+            if (!historico || historico.length === 0) {
+                const li = document.createElement('li');
+                li.className = 'empty-note';
+                li.textContent = 'Nenhum evento de entrada ou saída registrado ainda (aguardando mudança nas vagas).';
+                list.appendChild(li);
+                return;
+            }
+
+            for (const item of historico) {
+                const li = document.createElement('li');
+                li.className = 'history-item';
+
+                const left = document.createElement('span');
+                left.textContent = `${item.hora} — ${item.andar_nome} — Vaga ${item.vaga}`;
+
+                const right = document.createElement('span');
+                const tag = document.createElement('span');
+                const isFree = item.evento === 'LIBEROU';
+                tag.className = isFree ? 'event-tag free' : 'event-tag occupied';
+                tag.textContent = isFree ? 'FICOU LIVRE' : 'FOI OCUPADA';
+
+                const info = document.createElement('span');
+                info.style.marginLeft = '8px';
+                info.style.color = 'var(--text-secondary)';
+                info.textContent = `(${item.livres_no_andar}/${item.total_no_andar} livres)`;
+
+                right.append(tag, info);
+                li.append(left, right);
+                list.appendChild(li);
+            }
+        }
+
         async function atualizarDados() {
             try {
-                const response = await fetch('/api/vagas');
-                if (!response.ok) return;
+                const resp = await fetch('/api/vagas');
+                if (!resp.ok) return;
+                const data = await resp.json();
 
-                const data = await response.json();
-
-                // 1. Atualiza os dados reais vindos da visão computacional
                 document.getElementById('updated-at').textContent = data.updated_at || '--:--:--';
-                
+
                 const total = data.total_geral || 0;
                 const livres = data.livres_geral || 0;
                 const ocupadas = data.ocupadas_geral || 0;
@@ -283,61 +648,76 @@
                 document.getElementById('livres-geral').textContent = livres;
                 document.getElementById('ocupadas-geral').textContent = ocupadas;
 
-                // 2. Calcula e atualiza a barra de lotação
-                const percentualOcupado = total > 0 ? Math.round((ocupadas / total) * 100) : 0;
-                document.getElementById('taxa-ocupacao').textContent = percentualOcupado + '% ocupado';
-                
-                const barra = document.getElementById('barra-progresso');
-                barra.style.width = percentualOcupado + '%';
-
-                // Cor dinâmica da barra: verde (< 70%), amarelo (70-89%), vermelho (>= 90%)
-                if (percentualOcupado >= 90) {
-                    barra.style.backgroundColor = '#ef4444';
-                } else if (percentualOcupado >= 70) {
-                    barra.style.backgroundColor = '#f59e0b';
+                // Atualiza barra de ocupação usando CSS Custom Properties
+                const pct = total > 0 ? Math.round((ocupadas / total) * 100) : 0;
+                document.getElementById('taxa-ocupacao').textContent = `${pct}% ocupado`;
+                const fill = document.getElementById('progress-fill');
+                fill.style.setProperty('--fill-pct', `${pct}%`);
+                if (pct >= 90) {
+                    fill.style.setProperty('--fill-color', 'var(--color-occupied)');
+                } else if (pct >= 70) {
+                    fill.style.setProperty('--fill-color', 'var(--color-warn)');
                 } else {
-                    barra.style.backgroundColor = '#22c55e';
+                    fill.style.setProperty('--fill-color', 'var(--color-free)');
                 }
 
-                // 3. Renderiza os andares (diferenciando o ao vivo dos placeholders)
-                const listaAndares = document.getElementById('lista-andares');
-                if (data.andares && data.andares.length > 0) {
-                    listaAndares.innerHTML = data.andares.map(andar => {
-                        const isLive = andar.is_live;
-                        const tagHtml = isLive 
-                            ? `<span class="tag-status tag-live">● Ao Vivo</span>` 
-                            : `<span class="tag-status tag-placeholder">Placeholder / Exemplo</span>`;
-                        
-                        const isLotado = andar.livres === 0;
+                // Atualiza Banner Principal ("Tem vaga? Onde?")
+                const banner = document.getElementById('decision-banner');
+                const dTitle = document.getElementById('decision-title');
+                const dDetail = document.getElementById('decision-detail');
+                const andares = data.andares || [];
 
-                        return `
-                            <div class="andar-card">
-                                <div>
-                                    <div class="andar-info-nome">
-                                        <span>${andar.nome}</span>
-                                        ${tagHtml}
-                                    </div>
-                                    <div class="andar-info-sub">
-                                        Total: ${andar.total} vagas | Ocupadas: ${andar.ocupadas}
-                                    </div>
-                                </div>
-                                <div>
-                                    <span class="andar-vagas-badge ${isLotado ? 'lotado' : ''}">
-                                        ${andar.livres} ${andar.livres === 1 ? 'vaga livre' : 'vagas livres'}
-                                    </span>
-                                </div>
-                            </div>
-                        `;
-                    }).join('');
+                const andaresComVaga = andares.filter((a) => a.livres > 0);
+                if (total === 0) {
+                    banner.classList.remove('full');
+                    dTitle.textContent = 'Inicializando análise das câmeras...';
+                    dDetail.textContent = 'Carregando modelo de visão computacional.';
+                } else if (livres > 0) {
+                    banner.classList.remove('full');
+                    const palavra = livres === 1 ? 'vaga disponível' : 'vagas disponíveis';
+                    dTitle.textContent = `Sim! Há ${livres} ${palavra} no estacionamento`;
+                    dDetail.textContent = 'Onde estacionar: ' + andaresComVaga
+                        .map((a) => `${a.nome} (${a.livres} ${a.livres === 1 ? 'livre' : 'livres'})`)
+                        .join(' • ');
+                } else {
+                    banner.classList.add('full');
+                    dTitle.textContent = 'Estacionamento Lotado no momento';
+                    dDetail.textContent = 'Todas as vagas monitoradas nos andares estão ocupadas.';
                 }
+
+                // Atualiza os cards por andar sem recriar os elementos <img> do stream MJPEG
+                const floorsGrid = document.getElementById('floors-grid');
+                if (andares.length > 0 && floorElements.size === 0) {
+                    floorsGrid.replaceChildren();
+                }
+
+                for (const andar of andares) {
+                    let refs = floorElements.get(andar.andar);
+                    if (!refs) {
+                        refs = buildFloorCard(andar);
+                        floorElements.set(andar.andar, refs);
+                        floorsGrid.appendChild(refs.card);
+                    }
+                    refs.meta.textContent = `${andar.camera} • Total: ${andar.total} | Ocupadas: ${andar.ocupadas}`;
+                    refs.badge.textContent = andar.livres === 1 ? '1 vaga livre' : `${andar.livres} vagas livres`;
+                    refs.badge.className = andar.livres === 0 ? 'floor-badge full' : 'floor-badge';
+                    renderSpots(refs.spotsGrid, andar.vagas || []);
+                }
+
+                renderHistory(data.historico || []);
             } catch (err) {
-                console.error('Erro ao conectar na API:', err);
+                console.error('Erro ao buscar dados do servidor:', err);
             }
         }
 
-        // Executa imediatamente ao abrir e depois a cada 2 segundos
+        window.addEventListener('pagehide', () => {
+            document.querySelectorAll('.camera-feed').forEach((img) => {
+                img.removeAttribute('src');
+            });
+        });
+
         atualizarDados();
-        setInterval(atualizarDados, 2000);
+        setInterval(atualizarDados, 1200);
     </script>
 </body>
 </html>

@@ -12,3 +12,7 @@ __pycache__/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Banco SQLite gerado em tempo de execução e pesos YOLO
+estacionamento.db*
+*.pt
